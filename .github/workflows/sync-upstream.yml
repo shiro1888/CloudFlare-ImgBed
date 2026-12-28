@@ -1,5 +1,10 @@
 name: Upstream Sync
 
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
 
 on:
   schedule:
@@ -52,6 +57,7 @@ jobs:
             exit 0
           fi
 
+          base=$(git rev-parse HEAD)
           git config user.name "GH Action - Upstream Sync"
           git config user.email "action@github.com"
           git log --oneline "HEAD..$upstream_ref"
@@ -61,6 +67,10 @@ jobs:
             git merge --abort || true
             exit 1
           fi
+
+          # Fork keeps its own .github/workflows: GITHUB_TOKEN cannot push workflow changes.
+          git checkout "$base" -- .github/workflows
+          git commit --amend --no-edit
 
           git push origin HEAD:main
           echo "updated=true" >> "$GITHUB_OUTPUT"
