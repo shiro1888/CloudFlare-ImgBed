@@ -62,14 +62,14 @@ jobs:
           git config user.email "action@github.com"
           git log --oneline "HEAD..$upstream_ref"
 
-          if ! git merge --no-edit "$upstream_ref"; then
+          if ! git merge --no-edit -X ours "$upstream_ref"; then
             echo "::error::Upstream merge failed. Check the Git output above and resolve any conflicts before retrying."
             git merge --abort || true
             exit 1
           fi
 
           # Fork keeps its own .github/workflows: GITHUB_TOKEN cannot push workflow changes.
-          git checkout "$base" -- .github/workflows
+          git restore --source="$base" --staged --worktree .github/workflows
           git commit --amend --no-edit
 
           git push origin HEAD:main
